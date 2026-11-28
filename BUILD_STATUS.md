@@ -11,7 +11,38 @@ mock APIs, simulated AI or invented prices. Test fixtures exist only inside
 - Plan: [REAL_BUILD_PLAN.md](REAL_BUILD_PLAN.md) (screen map, provider
   dependencies, migration plan, seven-stage checklist)
 
-## Latest: Tight/Balanced/Splurge, limited AI ideas, concierge proposals (2026-11-25)
+## Latest: no sign-in step (presentation prototype) (2026-11-28)
+
+**Live** at https://byop-iota.vercel.app (`main` at `6e25d51`). Your
+decision: remove sign-in for presenting ("prototype … don't worry about
+security").
+
+- `/login` no longer asks anyone to sign in. On first visit the browser
+  gets its own Supabase **anonymous session** and continues to where it was
+  heading (`?next=`, validated same-site path). Row-level security and
+  every membership check are unchanged.
+- Supabase setting changed: Authentication → Sign In / Providers →
+  "Allow anonymous sign-ins" is now **on** (confirmed via the public
+  `/auth/v1/settings`: `anonymous_users: true`). Supabase recommends a
+  CAPTCHA for anonymous sign-ins; none is configured (prototype).
+- Account page: set the name the group sees (updates your profile and your
+  name on every trip). Anonymous users have no sign-out, since it would
+  lose their trips. Existing GitHub sessions keep working.
+- The Google-provider picker added earlier the same day was removed with it.
+- Live check (built-in browser, no prior session): `/trips` opened
+  straight to "Your trips"; saved name "Presenter"; created trip
+  "No-login check" (Goa) and its trip home loaded.
+- Checks: `npm run lint` clean; `npx tsc --noEmit` ok; `npx vitest run`
+  24 files, 291 passed; `npm run build` succeeded; `npm run scan:secrets`
+  PASS.
+
+Known limits: trips belong to one browser (clearing site data or a new
+device starts empty; no way to move them yet); anyone can create sessions
+(rate-limited by Supabase only). Stage 4 (commitment ladder and booking
+order) is still on `feat/commit-booking`, not deployed, waiting for
+migration 015.
+
+## Earlier: Tight/Balanced/Splurge, limited AI ideas, concierge proposals (2026-11-25)
 
 **Live.** Migrations 013 and 014 applied to `bbqsuwsloegyjutbefjd`;
 `feat/plans-ai` fast-forwarded to `main` at `7e5fd71`; Vercel production
