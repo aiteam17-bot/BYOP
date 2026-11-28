@@ -71,7 +71,7 @@ export default function TripsPage() {
         </Suspense>
       </Card>
       <Link href="/account" className="text-sm text-zinc-600 underline dark:text-zinc-400">
-        Account &amp; sign out
+        Your name &amp; account
       </Link>
     </Shell>
   );

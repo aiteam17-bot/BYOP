@@ -6,8 +6,8 @@ import { supabaseAnonKey, supabaseUrl } from "./env";
 // Pages that need a signed-in user.
 const PRIVATE_PREFIXES = ["/account", "/trips", "/join"];
 
-// Refreshes the Supabase session cookie on each request and sends signed-out
-// visitors away from private pages.
+// Refreshes the Supabase session cookie on each request. Visitors without a
+// session go to /login, which creates one automatically (no sign-in step).
 export async function updateSession(request: NextRequest) {
   // Not configured yet (e.g. first local run): let the public pages work.
   if (!supabaseUrl || !supabaseAnonKey) {
@@ -47,7 +47,8 @@ export async function updateSession(request: NextRequest) {
   if (!user && isPrivate) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.search = "";
+    // /login starts a session automatically, then continues here.
+    url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     const redirect = NextResponse.redirect(url);
     // Remember where they were heading (e.g. an invite link) for after sign-in.
     redirect.cookies.set(POST_LOGIN_COOKIE, path + request.nextUrl.search, {

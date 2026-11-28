@@ -1,67 +1,60 @@
 "use client";
 
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { safeNextPath } from "@/lib/auth-redirect";
 import { createClient } from "@/lib/supabase/client";
-import { primaryButton, secondaryButton } from "@/components/ui";
-import { PROVIDER_LABELS, type Provider } from "@/lib/auth-providers";
+import { primaryButton } from "@/components/ui";
 
-// OAuth sign-in only (Google, GitHub: whichever are turned on in Supabase).
-// Email sign-in links would depend on Supabase's default email sender, which
-// is rate limited and not meant for real sign-ups, so it is not offered.
-export function LoginForm({ providers }: { providers: Provider[] }) {
+// No sign-in step. On first visit the browser gets its own private Supabase
+// session (an anonymous user), so trip membership and the database's
+// row-level security keep working exactly as before. The session lives in
+// this browser: clearing site data starts a new, empty one.
+export function StartSession() {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const failed = searchParams.get("error") !== null;
-  const [status, setStatus] = useState<{ kind: "idle" } | { kind: "opening"; provider: Provider } | { kind: "error"; message: string }>({
-    kind: "idle",
-  });
+  const next = safeNextPath(searchParams.get("next")) ?? "/trips";
+  const [error, setError] = useState<string | null>(null);
+  const started = useRef(false);
 
-  // Supabase sends the browser to the provider, the provider back to
-  // Supabase, and Supabase to /auth/callback with a one-time ?code=. That
-  // exact callback URL must be in Supabase > Authentication > URL
-  // Configuration > Redirect URLs.
-  async function signIn(provider: Provider) {
-    setStatus({ kind: "opening", provider });
+  async function start() {
+    setError(null);
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
-      });
-      if (error) throw error;
-      // On success the browser is already on its way to the provider.
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) {
+        const { error: e } = await supabase.auth.signInAnonymously();
+        if (e) throw e;
+      }
+      router.replace(next);
+      router.refresh();
     } catch (err) {
-      setStatus({
-        kind: "error",
-        message: err instanceof Error ? err.message : "Something went wrong.",
-      });
+      setError(err instanceof Error ? err.message : "Something went wrong.");
     }
   }
 
-  return (
-    <div className="flex w-full flex-col gap-3">
-      {failed && (
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (error) {
+    return (
+      <div className="flex w-full flex-col gap-3">
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-          Sign-in did not finish. Please try again.
+          Couldn&apos;t open the app: {error}
         </p>
-      )}
-      {providers.map((p, i) => (
-        <button
-          key={p}
-          type="button"
-          onClick={() => signIn(p)}
-          disabled={status.kind === "opening"}
-          aria-busy={status.kind === "opening" && status.provider === p ? true : undefined}
-          className={`${i === 0 ? primaryButton : secondaryButton} w-full`}
-        >
-          {status.kind === "opening" && status.provider === p ? `Opening ${PROVIDER_LABELS[p]}…` : `Continue with ${PROVIDER_LABELS[p]}`}
+        <button type="button" onClick={() => void start()} className={`${primaryButton} w-full`}>
+          Try again
         </button>
-      ))}
-      {status.kind === "error" && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-          {status.message}
-        </p>
-      )}
-    </div>
+      </div>
+    );
+  }
+  return (
+    <p role="status" aria-busy="true" className="text-zinc-600 dark:text-zinc-400">
+      Opening your trips…
+    </p>
   );
 }
