@@ -11,7 +11,90 @@ mock APIs, simulated AI or invented prices. Test fixtures exist only inside
 - Plan: [REAL_BUILD_PLAN.md](REAL_BUILD_PLAN.md) (screen map, provider
   dependencies, migration plan, seven-stage checklist)
 
-## Latest: no sign-in step (presentation prototype) (2026-11-28)
+## Latest: Patina prototype of all 17 mockup screens (2026-11-29)
+
+Your request: build the whole app exactly like `Group Travel Mockups
+(offline).html`, for phone and laptop, no sign-in, no paid or hard
+features, every screen working in one swift flow. Branch
+`feat/patina-prototype`.
+
+### What it is
+- A self-running prototype at the site root (`/`), with a sample group of
+  five (Member A = you, plus Ben, Chitra, Dev, Esha) planning Bali vs Goa.
+  No sign-in and no personal details. State is saved in this browser
+  (`localStorage`, works without it), with "Reset sample trip".
+- Design matches the mockup's Patina direction: Instrument Sans and
+  Instrument Serif (italic trip names), ink `#15191a`, paper `#f5f4ef`,
+  canvas `#eae9e2`, Patina `#1b7a6e`, deep `#0f4f47`, Mist `#d7ebe6`,
+  members by shape and letter (circle, squircle, arch, leaf, diamond),
+  ticket perforation, the Planner's route mark, dashed Proposed / Mist
+  Agreed / dark "Needs a decision", money pills in words, not colour.
+- Phone: the mockup's bottom tabs (Trip, Plan, Wallet, Money, Group) and a
+  pinned main button. Laptop: sidebar listing every screen by stage,
+  two-column layouts (itinerary + map, settle up + balances, map + comments).
+
+### Screens (all working)
+01 Trip home (next step computed from state) · 02 Decide (RSVP, date poll,
+destination segments, nudge, organiser settle) · 03 Anonymous budget
+(two-handle slider; comfort zone = overlap, rounded inward to ₹1,000, only
+from 3 answers) · 04 Commitment ladder (social commitment; threshold) ·
+05 Trip options (priced from flights + stay + food + activities; fits vs
+comfort zone; propose) · 06 Itinerary (days, vote for/against, status
+agreed only when all 5 are for, propose a stop) · 06b Map and comments
+(schematic route of real coordinates, comments, 2 h vs 3 h decision by
+majority of 3) · 07 Stays (Planner's pick: free cancellation, then
+distance) · 08 Booking order (each step unlocks the next; gate on
+Locked-in) · 09 Requests (nudge at most once per 2 days, ask someone,
+mark done) · 10 Planner (rule-based, no AI: move a stop / slower day /
+cheaper meal / free afternoon → proposal with before/after → Accept or
+Not now; accepted once; stale proposals refused) · 11 Today (done/now,
+sample flight and weather alerts, propose an indoor swap) · 12 Wallet
+(filters, stay checklist, add ticket, sample boarding passes) · 13 Quick
+expense (INR or IDR at a stated sample rate, exact equal split, remembers
+payer and split) · 14 Checkout day (leave-by = flight − 3 h 10 min; group
+activity ends before the earliest leave-by) · 15 Settle up (balances from
+expenses, fewest transfers, mark paid, reminders, real CSV download, PDF
+via print) · 16 Trip story (whole-trip route, stats, opt-in toggle,
+delete places, share) · Group (members, invite link, reset).
+
+### Cut or simulated (free and honest)
+- No map tiles or routing provider: schematic map; distances labelled
+  "straight line", never walking/driving time.
+- No AI service: the Planner is rules, labelled "Rules, no AI".
+- No payments: "Pay via UPI" explains and records the transfer as paid.
+- Flight status, weather, prices, photos and passes are labelled samples.
+- Presence ("Editing now", "Ben is editing stop 2") is sample decoration.
+
+### Verified (exact commands, real results)
+- `npm run lint`: clean
+- `npx vitest run`: 25 files, 307 tests passed (new
+  `tests/proto-logic.test.ts`, 16: exact splits, currency conversion,
+  balances sum to zero, fewest transfers settle everyone, payments reduce
+  transfers, comfort zone rounding/suppression/no-overlap, shape prices,
+  stay pick, booking unlock, stop status, majority decision, free slot,
+  planner proposals, leave-by and activity, next step order)
+- `npm run build`: succeeded (all 18 prototype routes static)
+- `npm run scan:secrets`: PASS
+- Rendered every screen at 390 × 844 and at 1440 wide (headless Chrome)
+  and fixed what was off (vote row, map overlays, map height on laptop,
+  expense amount, stays subtitle, Planner label).
+- Clicked through in the in-app browser: budget save → comfort zone and
+  home next step; Planner "Move Tirta Empul to Day 4…" → proposal →
+  Accept → stop moved to Day 4 13:00, Accept gone; expense Rp 570,000 →
+  ₹3,000, ₹750 each → settle total ₹77,100, your debt −₹2,250 → Pay via
+  UPI → 4 → 3 transfers; 2 h decision resolved by your vote (3 of 5) →
+  2 h, Agreed; Move me to Locked-in → 3 of 4.
+- Found and fixed a real bug: the Planner page crashed because the
+  auto-scroll effect returned `scrollIntoView()`'s Promise to React.
+
+### Known limits
+- Each browser has its own copy of the trip; nothing is shared between
+  people (by design for presenting without sign-in).
+- The earlier Supabase-backed app still exists at `/trips` (not linked
+  from the prototype). Stage 4 (commitment/booking backend) remains on
+  `feat/commit-booking` with migration 015 unapplied.
+
+## Earlier: no sign-in step (presentation prototype) (2026-11-28)
 
 **Live** at https://byop-iota.vercel.app (`main` at `6e25d51`). Your
 decision: remove sign-in for presenting ("prototype … don't worry about
