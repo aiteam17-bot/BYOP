@@ -47,9 +47,10 @@ export default function Itinerary() {
 
       <div className="grid gap-4 lg:grid-cols-[1fr_380px] lg:items-start">
         <div className="flex flex-col gap-3 lg:order-1">
-          <div className="lg:hidden">
-            <Link href={`/plan/map?day=${day}`} aria-label="Open the map and comments">
-              <RouteMap stops={stops} label={`route for Day ${day}`} pill={stops.length > 1 ? `${km} km straight line` : undefined} />
+          <div className="flex flex-col gap-2 lg:hidden">
+            {stops.length > 0 && <RouteMap stops={stops} label={`route for Day ${day}`} height={190} pill={stops.length > 1 ? `${km} km straight line` : undefined} />}
+            <Link href={`/plan/map?day=${day}`} className="self-end text-[13.5px] font-semibold text-patina">
+              Map and comments →
             </Link>
           </div>
           {stops.length === 0 && <Card tone="dashed" className="p-6 text-center text-[14.5px] text-muted">Nothing planned for Day {day} yet. Add the first stop below.</Card>}
@@ -103,7 +104,7 @@ export default function Itinerary() {
         </div>
 
         <div className="hidden lg:sticky lg:top-8 lg:order-2 lg:flex lg:flex-col lg:gap-3">
-          <RouteMap stops={stops} label={`route for Day ${day}`} height={300} pill={stops.length > 1 ? `${km} km straight line` : undefined} />
+          {stops.length > 0 && <RouteMap stops={stops} label={`route for Day ${day}`} height={320} pill={stops.length > 1 ? `${km} km straight line` : undefined} />}
           <Link href={`/plan/map?day=${day}`} className="inline-flex h-11 items-center justify-center rounded-full border border-ink bg-white text-[15px] font-semibold hover:bg-paper">
             Open map and comments
           </Link>

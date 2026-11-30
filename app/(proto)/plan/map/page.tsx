@@ -57,7 +57,7 @@ export default function MapComments() {
   return (
     <div className="relative flex min-h-dvh flex-col lg:grid lg:min-h-0 lg:grid-cols-[1fr_420px] lg:gap-6 lg:p-10">
       <div className="relative flex-1 lg:h-[calc(100dvh-5rem)] lg:min-h-[480px] lg:flex-none">
-        <RouteMap stops={stops} label={`Day ${day} route`} selected={stop?.id} onSelect={setSel} height={520} padTop={150} className="absolute inset-0 rounded-none border-0 lg:rounded-[14px] lg:border [&_svg]:h-full" />
+        <RouteMap stops={stops} label={`Day ${day} route`} selected={stop?.id} onSelect={setSel} height={520} padTop={150} className="absolute inset-0 rounded-none border-0 lg:rounded-[14px] lg:border" />
         <div className="absolute inset-x-4 top-4 flex flex-col gap-2 lg:inset-x-5">
           <div className="flex items-center gap-2 rounded-full border border-line bg-white px-2 py-2 shadow-sm">
             <Link href={`/plan?day=${day}`} aria-label="Back to the day list" className="flex h-9 w-9 items-center justify-center">
@@ -89,7 +89,7 @@ export default function MapComments() {
       </div>
 
       {stop && c && (
-        <section aria-label="Stop details and comments" className="relative z-10 -mt-6 rounded-t-[22px] border-t border-line bg-white px-5 pb-8 pt-3 lg:mt-0 lg:rounded-[14px] lg:border lg:pt-5">
+        <section aria-label="Stop details and comments" className="relative z-10 rounded-t-[22px] border-t border-line bg-white px-5 pb-8 pt-3 lg:mt-0 lg:rounded-[14px] lg:border lg:pt-5">
           <span className="mx-auto mb-3 block h-1 w-10 rounded-full bg-line lg:hidden" />
           <div className="flex items-start justify-between gap-2">
             <p className="text-[21px] font-medium leading-tight">

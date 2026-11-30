@@ -58,8 +58,13 @@ via print) · 16 Trip story (whole-trip route, stats, opt-in toggle,
 delete places, share) · Group (members, invite link, reset).
 
 ### Cut or simulated (free and honest)
-- No map tiles or routing provider: schematic map; distances labelled
-  "straight line", never walking/driving time.
+- Map (updated 2026-11-30, your request): real free map again, Leaflet +
+  OpenStreetMap tiles (no key, "© OpenStreetMap contributors" visible),
+  mockup-styled numbered stops, dashed straight connectors labelled
+  "straight line, not a route"; tap a stop to select it. Falls back to the
+  schematic drawing if no tile loads within 8 s. No routing provider:
+  distances say "straight line", never walking/driving time. Checked in
+  Chrome on itinerary, map and comments, and trip story.
 - No AI service: the Planner is rules, labelled "Rules, no AI".
 - No payments: "Pay via UPI" explains and records the transfer as paid.
 - Flight status, weather, prices, photos and passes are labelled samples.
